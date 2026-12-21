@@ -760,6 +760,7 @@ def generate():
     for c in [[tools / "gen_font.py", GEN / "felucca_font.h"],
               [tools / "gen_words.py", APP / CONF.get("words", "words.tsv"), APP / "web" / "words", GEN / "ann_words.h"]]:
         env = {**os.environ, "FM1_FONT_FULL": " ".join(CONF.get("font_full", [])),
+               "FM1_FONT_LATIN1": "1" if CONF.get("font_latin1") else "0",
                "FM1_FONT_TRIM": "1" if CONF.get("font_trim") else "",
                "FM1_FONT_PACK": "1" if CONF.get("font_pack") else ""}
         if platform.system() == "Darwin":         # Pillow's raqm loads FriBiDi at run time, and uv's own Pythons

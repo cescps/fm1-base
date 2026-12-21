@@ -143,8 +143,33 @@ static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
 
 /* glyph index of a character: lower case folds to upper case when the font
  * has none, anything missing (and C1 controls) draws as '?' */
+/* the next character of UTF-8 text, as Latin-1 (fm1.toml font_latin1): U+0080..U+00FF from their two bytes; anything
+ * else past ASCII as '?' (its bytes skipped) */
+static uint32_t utf8_next(const char **ps)
+{
+    const uint8_t *s = (const uint8_t *)*ps;
+    uint32_t c = *s++;
+    if (c >= 0xC0u) {
+        uint32_t n = c >= 0xF0u ? 3u : c >= 0xE0u ? 2u : 1u, cp = c & (0x3Fu >> n);
+        while (n-- && (*s & 0xC0u) == 0x80u)
+            cp = cp << 6 | (*s++ & 0x3Fu);
+        c = cp <= 0xFFu ? cp : '?';
+    }
+    *ps = (const char *)s;
+    return c;
+}
+/* an accented letter where the face has none: its letter without the accent (upper case on capitals-only faces) */
+static uint32_t latin1_fold(uint32_t ch)
+{
+    static const char F[] = "AAAAAAACEEEEIIIINOOOOOxOUUUUYTsaaaaaaaceeeeiiiinooooo/ouuuuyty";
+    if (ch == 0xB7u)
+        return '.';
+    return ch >= 0xC0u ? (uint8_t)F[ch - 0xC0u] : ch;
+}
 static uint32_t glyph(const felucca_font_t *f, uint32_t ch)
 {
+    if (ch > f->last || (ch >= 127u && ch < 160u))
+        ch = latin1_fold(ch);
     if (ch >= 'a' && ch <= 'z' && f->last < 'a')
         ch -= 32u;
     if (ch < f->first || ch > f->last || (ch >= 127u && ch < 160u))
@@ -216,8 +241,8 @@ static const uint8_t *font_cached(const felucca_font_t *f, const uint8_t *gd, ui
 static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {
     uint32_t r = c >> 11, g = (c >> 5) & 63u, b = c & 31u;
-    for (; *s; s++) {
-        uint32_t gi = glyph(f, (uint8_t)*s), gx, gy, w, bpr;
+    while (*s) {
+        uint32_t gi = glyph(f, utf8_next(&s)), gx, gy, w, bpr;
         const uint8_t *gd;
         w = f->bw[gi];
         bpr = (w + 1u) / 2u;
@@ -297,8 +322,8 @@ static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char
 static int32_t text_w(const felucca_font_t *f, const char *s)
 {
     int32_t w = 0;
-    for (; *s; s++)
-        w += f->adv[glyph(f, (uint8_t)*s)];
+    while (*s)
+        w += f->adv[glyph(f, utf8_next(&s))];
     return w;
 }
 

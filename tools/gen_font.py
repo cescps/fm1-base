@@ -79,6 +79,12 @@ if PACK and not TRIM:
 HUF_LEN = 12                    # the longest code (a longer one: the counts halved until none is)
 HUF_CODES = 3
 SIZES = [(n, f, px, sc, pix, first, 126 if n in FULL else last) for n, f, px, sc, pix, first, last in SIZES]
+# FM1_FONT_LATIN1=1: faces with lower case go on to 255 (Latin-1: Catalan's accents, ç and the middle dot); the text is
+# UTF-8 and device/gfx.c decodes it. The codes no Catalan word needs are drawn as '?' (LATIN1_KEEP)
+LATIN1 = os.environ.get("FM1_FONT_LATIN1") == "1"
+LATIN1_KEEP = set(map(ord, "àèéíïòóúüçÀÈÉÍÏÒÓÚÜÇ·"))
+if LATIN1:
+    SIZES = [(n, f, px, sc, pix, first, 255 if last == 126 else last) for n, f, px, sc, pix, first, last in SIZES]
 PAD = 2
 
 
@@ -179,7 +185,7 @@ def render(ttf, px, scale, pixel, first, last):
     h = asc + desc - top
     glyphs = []
     for c in range(first, last + 1):
-        ch = chr(c)
+        ch = chr(c) if c < 127 or c in LATIN1_KEEP else "?"
         adv = int(round(font.getlength(ch, features=feats)))
         bw = adv + 2 * PAD
         img = Image.new("L", (bw, asc + desc), 0)
