@@ -2047,6 +2047,10 @@ static void web_said(const uint8_t *p, uint32_t n);
 #endif
 static int ann_wire_send(const uint8_t *p, uint32_t n)
 {
+#ifdef APP_SYSEX_ROUTE
+    if (!app_sysex_route(0, p, n))                       /* (the app sent it over Bluetooth, where the reader is) */
+        return 0;
+#endif
 #ifdef PLAT_WEB
     web_said(p, n);
 #endif

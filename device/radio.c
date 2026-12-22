@@ -446,7 +446,7 @@ static uint32_t ble_rx_count, ble_tx_count;
 #define BLINKS (1 + FM1B_BLE_CENTRAL)
 static const uint32_t BLE_TO[2] = {TO_BLE_HOST, TO_BLE_DEV};
 static uint8_t ble_conn;                          /* bit l: ble_midi_connected(l), as of the last poll */
-#define BQ 64u
+#define BQ 256u                                   /* (a SysEx of 640 bytes: 214 packets) */
 static uint32_t ble_in_q[BQ];
 static uint32_t bi_w, bi_r;
 #if FM1B_BLE_MIDI_TIME

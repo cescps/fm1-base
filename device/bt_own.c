@@ -115,7 +115,7 @@ static void own_addr(uint8_t a[6])
 #define OQ 64u                                    /* out: the main loop writes, the BLE interrupts read */
 static struct { uint32_t pkt; uint16_t ms; } own_out[OQ];
 static volatile uint32_t oo_w, oo_r;
-#define IQ 64u                                    /* in: the BLE interrupts write, the main loop reads */
+#define IQ 256u                                   /* in: the BLE interrupts write, the main loop reads */
 #if FM1B_BLE_MIDI_TIME
 static struct { uint32_t pkt, t24; } own_in[IQ];   /* t24: the time it was sent (ble_in_time), plat_ticks24's */
 static struct ble_in_clock own_clk;

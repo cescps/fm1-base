@@ -408,6 +408,10 @@ static uint8_t backup_streaming(void) { return 0; }
 static int ann_wire_send(const uint8_t *p, uint32_t n)   /* never waits: no room (nobody reading), a backup
                                                           * streaming: not sent */
 {
+#ifdef APP_SYSEX_ROUTE
+    if (!app_sysex_route(0, p, n))                       /* (the app sent it over Bluetooth, where the reader is) */
+        return 0;
+#endif
     if (!usb.config || usb.suspended || backup_streaming() || sx_busy || SXQ - (so_w - so_r) < (n + 2u) / 3u)
         return -1;
     return ota_wire_send(p, n);
